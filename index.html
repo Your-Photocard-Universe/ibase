@@ -12981,5 +12981,46 @@ document.addEventListener("click",ev=>{
 #agHomeList .agency-card-name{font-weight:800;padding:7px 12px 0;text-align:center}
 #agHomeList .agency-card-kind{font-size:10px;letter-spacing:1.5px;opacity:.65;padding:4px 12px 12px;text-align:center}
 #agHomeList .agency-banner-card[hidden]{display:none!important}
-</style></body>
+</style><script>
+/* PWA : installation native quand le navigateur la propose */
+(function () {
+  const installButton = document.getElementById("pwaInstallButton");
+  const installStatus = document.getElementById("pwaInstallStatus");
+  const installDetails = document.getElementById("pwaInstallDetails");
+  let deferredInstallPrompt = null;
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.textContent = "Installer IBASE";
+    if (installStatus) installStatus.textContent = "IBASE peut maintenant être installée sur cet appareil.";
+  });
+
+  if (installButton) {
+    installButton.addEventListener("click", async function () {
+      if (!deferredInstallPrompt) {
+        if (installDetails) installDetails.open = true;
+        if (installStatus) installStatus.textContent = "Utilise les étapes ci-dessous pour ajouter IBASE à ton écran d’accueil.";
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (installStatus) installStatus.textContent = choice.outcome === "accepted" ? "IBASE est en cours d’installation." : "Installation annulée. Tu peux réessayer quand tu veux.";
+      deferredInstallPrompt = null;
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    if (installStatus) installStatus.textContent = "IBASE est installée sur ton appareil.";
+    deferredInstallPrompt = null;
+  });
+}());
+</script>
+</body>
 </html>
