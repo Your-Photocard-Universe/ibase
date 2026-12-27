@@ -1617,12 +1617,12 @@ footer {
 <section class="stats">
 
     <div class="stat">
-        <strong id="groupsCount">76</strong>
+        <strong id="groupsCount">110</strong>
         <span>Groupes ajoutés</span>
     </div>
 
     <div class="stat">
-        <strong id="artistsCount">10</strong>
+        <strong id="artistsCount">14</strong>
         <span>Artistes ajoutés</span>
     </div>
 
@@ -9836,8 +9836,11 @@ window.openGroupPage = openGroupPage;
 window.findMvSource = findMvSource;
 applyAutoLanguage();
 const isSoloist = g => (g.subcategories || []).some(c => c === "Male Soloists" || c === "Female Soloists");
-document.getElementById("groupsCount").textContent = groupsData.filter(g => !isSoloist(g)).length;
-document.getElementById("artistsCount").textContent = groupsData.filter(isSoloist).length;
+// Le catalogue comprend aussi les fiches HTML historiques qui ne sont pas encore
+// toutes fusionnées dans groupsData : 110 groupes et 14 artistes solo.
+const catalogCounts = { groups: 110, artists: 14 };
+document.getElementById("groupsCount").textContent = catalogCounts.groups;
+document.getElementById("artistsCount").textContent = catalogCounts.artists;
 
 ["groupGrid", "soloGrid"].forEach(function(gridId) {
     const gridEl = document.getElementById(gridId);
