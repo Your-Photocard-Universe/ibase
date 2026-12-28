@@ -1873,6 +1873,7 @@ footer {
     </div>
     <div id="calendarBirthdaysPanel" class="calendar-panel" role="tabpanel" aria-labelledby="calendarBirthdaysTab" hidden>
         <div class="gb-chips birthday-months" id="birthdayMonths" aria-label="Choisir un mois"></div>
+        <div id="birthdayGridWrap"></div>
         <div id="birthdayList" aria-live="polite"></div>
         <p class="birthday-note">Anniversaires importés de la liste transmise et complétés par les profils IBASE. Les années ne sont pas affichées; les dates incomplètes sont ignorées.</p>
     </div>
@@ -12086,7 +12087,7 @@ const CAL_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juil
 const CAL_DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const calendarView = document.getElementById("calendarView");
 const calState = { month: "", day: "", scroll: 0, tab: "releases" };
-const birthdayState = { month: 0 };
+const birthdayState = { month: 0, day: "" };
 function calPad(n) { return (n < 10 ? "0" : "") + n; }
 function calToday() { const n = new Date(); return n.getFullYear() + "-" + calPad(n.getMonth() + 1) + "-" + calPad(n.getDate()); }
 function calUpcoming() { const t = calToday(); return CAL.filter(function(e) { return e.d >= t; }); }
@@ -12165,20 +12166,39 @@ function renderBirthdays() {
     const rows = birthdayEntries();
     const months = [];
     rows.forEach(function(e) { if (months.indexOf(e.month) === -1) months.push(e.month); });
+    const grid = document.getElementById("birthdayGridWrap"), list = document.getElementById("birthdayList");
     if (!rows.length) {
         document.getElementById("birthdayMonths").innerHTML = "";
-        document.getElementById("birthdayList").innerHTML = "<div class='simple-message'>Aucun anniversaire complet n’est renseigné dans les profils pour le moment.</div>";
+        grid.innerHTML = "";
+        list.innerHTML = "<div class='simple-message'>Aucun anniversaire complet n’est renseigné dans les profils pour le moment.</div>";
         return;
     }
     if (months.indexOf(birthdayState.month) === -1) {
         const current = new Date().getMonth() + 1;
         birthdayState.month = months.find(function(m) { return m >= current; }) || months[0];
+        birthdayState.day = "";
     }
     document.getElementById("birthdayMonths").innerHTML = months.map(function(m) {
         const count = rows.filter(function(e) { return e.month === m; }).length;
         return "<button type='button' class='gb-chip" + (birthdayState.month === m ? " active" : "") + "' data-birthday-month='" + m + "'>" + CAL_MONTHS[m-1].charAt(0).toUpperCase() + CAL_MONTHS[m-1].slice(1) + " (" + count + ")</button>";
     }).join("");
-    const selected = rows.filter(function(e) { return e.month === birthdayState.month; });
+    const selectedMonth = rows.filter(function(e) { return e.month === birthdayState.month; });
+    const days = selectedMonth.map(function(e) { return e.day; }).filter(function(d, i, a) { return a.indexOf(d) === i; });
+    if (days.indexOf(birthdayState.day) === -1) birthdayState.day = "";
+    const y = new Date().getFullYear(), mo = birthdayState.month;
+    const first = new Date(y, mo - 1, 1), nDays = new Date(y, mo, 0).getDate();
+    const offset = (first.getDay() + 6) % 7;
+    let g = "<div class='cal-grid birthday-calendar-grid'><div class='cal-title'>Anniversaires · " + CAL_MONTHS[mo - 1] + "</div><div class='cal-week'>" +
+        ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(function(d) { return "<span>" + d + "</span>"; }).join("") + "</div><div class='cal-days'>";
+    for (let i = 0; i < offset; i++) g += "<div class='cal-day empty'></div>";
+    for (let d = 1; d <= nDays; d++) {
+        const n = selectedMonth.filter(function(e) { return e.day === d; }).length;
+        const cls = "cal-day" + (n ? " has" : "") + (birthdayState.day === d ? " sel" : "");
+        g += "<button class='" + cls + "'" + (n ? " data-birthday-day='" + d + "'" : "") + ">" + d + (n ? "<i>" + n + "</i>" : "") + "</button>";
+    }
+    g += "</div>" + (birthdayState.day ? "<button class='gb-chip cal-clear' data-birthday-clear='1'>Voir tout le mois</button>" : "") + "</div>";
+    grid.innerHTML = g;
+    const selected = selectedMonth.filter(function(e) { return !birthdayState.day || e.day === birthdayState.day; });
     let html = "", currentDay = 0;
     selected.forEach(function(e) {
         if (e.day !== currentDay) {
@@ -12188,7 +12208,7 @@ function renderBirthdays() {
         const groups = (e.former ? "Ancien membre · " : "") + e.groups.join(" · ");
         html += "<div class='cal-row birthday-row'><div class='cal-cover' aria-hidden='true'>🎂</div><div class='cal-meta'><b>" + calEscape(e.name) + "</b><small>" + calEscape(groups) + "</small></div><span class='cal-kind anniv'>Anniversaire</span></div>";
     });
-    document.getElementById("birthdayList").innerHTML = html;
+    list.innerHTML = html || "<div class='simple-message'>Aucun anniversaire ce jour-là.</div>";
 }
 function setCalendarTab(tab) {
     calState.tab = tab === "birthdays" ? "birthdays" : "releases";
@@ -12277,7 +12297,10 @@ calendarView.addEventListener("click", function(e) {
     const tab = e.target.closest("[data-calendar-tab]");
     if (tab) { setCalendarTab(tab.dataset.calendarTab); return; }
     const birthdayMonth = e.target.closest("[data-birthday-month]");
-    if (birthdayMonth) { birthdayState.month = parseInt(birthdayMonth.dataset.birthdayMonth, 10); renderBirthdays(); return; }
+    if (birthdayMonth) { birthdayState.month = parseInt(birthdayMonth.dataset.birthdayMonth, 10); birthdayState.day = ""; renderBirthdays(); return; }
+    const birthdayDay = e.target.closest('[data-birthday-day]');
+    if (birthdayDay) { const d = parseInt(birthdayDay.dataset.birthdayDay, 10); birthdayState.day = birthdayState.day === d ? "" : d; renderBirthdays(); return; }
+    if (e.target.closest('[data-birthday-clear]')) { birthdayState.day = ""; renderBirthdays(); return; }
     const m = e.target.closest("[data-cal-month]");
     if (m) { calState.month = m.dataset.calMonth; calState.day = ""; renderCalendar(); return; }
     const d = e.target.closest("[data-cal-day]");
