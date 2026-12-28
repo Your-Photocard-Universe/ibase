@@ -12715,7 +12715,7 @@ document.head.appendChild(style);
   window.renderGroupGrid = function(){
     const grid=document.getElementById("groupGrid");
     if(!grid)return;
-    const wanted=["CLASS:y","EPEX","Baby DONT Cry"];
+    const wanted=["CLASS:y","EPEX"];
     const selected=wanted.map(function(name){return groupsData.find(function(g){return g.name===name;});}).filter(Boolean);
     grid.innerHTML=selected.map(function(group){
       const index=groupsData.indexOf(group);
@@ -12819,11 +12819,11 @@ document.head.appendChild(style);
   function pick(names){return names.map(function(n){return window.groupsData.find(function(g){return String(g.name).toUpperCase()===n;});}).filter(Boolean);}
   var grid=document.getElementById('groupGrid');
   if(grid){
-    var list=pick(['CLASS:Y','EPEX','BABY DONT CRY']);
+    var list=pick(['CLASS:Y','EPEX']);
     grid.innerHTML=list.map(card).join('');
   }
   var sg=document.getElementById('soloGrid');
-  if(sg){ sg.innerHTML=pick(['JIMIN','JUNGKOOK']).map(card).join(''); }
+  if(sg){ sg.innerHTML=pick(['JIMIN','HYOLYN']).map(card).join(''); }
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',refreshRecentGroups); else refreshRecentGroups();
  window.addEventListener('load',refreshRecentGroups);
