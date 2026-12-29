@@ -299,15 +299,18 @@ section {
 .feature-banner.logo-only {
     min-height: 0;
     padding: 0;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     aspect-ratio: 16 / 7;
-    background: none;
+    background: linear-gradient(135deg, rgba(255,181,215,.8), rgba(190,235,204,.8));
 }
 .feature-banner.logo-only img {
     display: block;
-    width: 100%;
+    width: auto;
     height: 100%;
-    object-fit: cover;
+    max-width: 100%;
+    object-fit: contain;
 }
 .feature-banner small {
     color: #315c3d;
@@ -1670,7 +1673,7 @@ footer {
 </section>
 
 
-<section class="feature-banner logo-only"><img src="assets/media/image-0001.webp" alt="IBASE"></section>
+<section class="feature-banner logo-only"><img src="assets/ibase-logo.png?v=20261229-banner-icon" alt="Icône carrée BASE" width="736" height="736"></section>
 
 
 
