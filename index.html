@@ -9497,8 +9497,8 @@ function normalize(str) {
 }
 
 /* ---- Favoris du créateur, badges, état de navigation ---- */
-const FAV_GROUPS = ["XLOV", "BLACKPINK", "Jisoo", "Lisa", "UNCHILD", "THX"];
-const FAV_MEMBERS = { "XLOV": ["Rui"], "BLACKPINK": ["Jisoo", "Lisa"], "Jisoo": ["Jisoo"], "Lisa": ["Lisa"], "THX": ["Cindy"] };
+const FAV_GROUPS = ["XLOV", "BLACKPINK", "Jisoo", "Lisa", "THX", "PIPPP"];
+const FAV_MEMBERS = { "XLOV": ["Rui"], "BLACKPINK": ["Jisoo", "Lisa"], "Jisoo": ["Jisoo"], "Lisa": ["Lisa"], "THX": ["Cindy"], "PIPPP": ["Yeona"] };
 function isFavGroup(g) { return FAV_GROUPS.indexOf(g.name) !== -1; }
 function isFavMember(g, m) { return (FAV_MEMBERS[g.name] || []).indexOf(m.name) !== -1; }
 function miniStar() { return "<span class='fav-star' title='Favori du créateur'>★</span>"; }
