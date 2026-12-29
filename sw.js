@@ -1,6 +1,6 @@
 /* IBASE PWA — chemin relatif volontaire pour GitHub Pages /ibase/. */
-const SHELL_CACHE = 'ibase-shell-v2';
-const RUNTIME_CACHE = 'ibase-runtime-v2';
+const SHELL_CACHE = 'ibase-shell-v3';
+const RUNTIME_CACHE = 'ibase-runtime-v3';
 const SHELL_FILES = [
   './',
   './index.html',
