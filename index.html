@@ -1179,6 +1179,16 @@ footer {
 .link-txt b{font-size:15px}
 .link-txt small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 .link-go{flex:none;color:var(--pink);font-size:26px;line-height:1;font-weight:300}
+.creator-message{margin-top:14px;border:1px solid rgba(255,255,255,.95);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(255,105,168,.16)}
+.creator-message>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:linear-gradient(115deg,#ffd7e9,#ffe8f2 58%,#ffdce9);color:#a63e70;font-weight:800}
+.creator-message>summary::-webkit-details-marker{display:none}
+.creator-message>summary:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.creator-message-arrow{font-size:22px;line-height:1;transition:transform .2s ease}
+.creator-message[open] .creator-message-arrow{transform:rotate(180deg)}
+.creator-message-body{padding:16px 18px;background:rgba(255,255,255,.94);color:var(--text);line-height:1.65}
+.creator-message-body p{margin:0 0 12px}
+.creator-message-body p:last-child{margin-bottom:0}
+@media (prefers-reduced-motion:reduce){.creator-message-arrow{transition:none}}
 .letter-head{border-bottom:1px solid rgba(255,255,255,.9);color:var(--green-dark);letter-spacing:2px;font-size:14px}
 .browse-row:hover{background:rgba(255,255,255,.6)}
 .az-bar button{background:var(--lg-bg);border:var(--lg-border);box-shadow:0 3px 10px rgba(255,105,168,.08);color:var(--pink)}
@@ -1939,6 +1949,20 @@ footer {
             <span class="link-txt"><b>E-mail IBASE</b><small>ibaseasianpop.contact@gmail.com</small></span>
         </a>
     </div>
+    <details class="creator-message">
+        <summary><span>Message du créateur</span><span class="creator-message-arrow" aria-hidden="true">↓</span></summary>
+        <div class="creator-message-body">
+            <p>✦Bonjour à tous ✦</p>
+            <p>Je voulais prendre quelques minutes pour vous adresser un petit message.</p>
+            <p>Depuis septembre, je travaille sur IBASE afin de créer une application qui puisse vous plaire, vous permettre de découvrir de nouvelles choses et de profiter d'un réseau social pensé pour vous. J'essaie constamment de l'améliorer, d'ajouter des fonctionnalités et de rendre votre expérience toujours plus agréable.</p>
+            <p>Mais je préfère être transparent avec vous : je suis seul derrière ce projet. Je m'occupe de tout, du développement aux améliorations, en passant par la gestion de l'application. Il peut donc arriver qu'il y ait des bugs, des problèmes ou des fonctionnalités qui ne fonctionnent pas toujours comme prévu. Je fais de mon mieux pour les corriger et améliorer tout ça au fur et à mesure.</p>
+            <p>En parallèle, j'ai aussi mes études à gérer, ce qui n'est pas toujours évident. Trouver du temps pour travailler sur IBASE tout en suivant les cours peut parfois être compliqué, mais je continue de m'investir autant que possible parce que ce projet me tient vraiment à cœur.</p>
+            <p>Je sais que l'application n'est pas encore parfaite et qu'il reste beaucoup de choses à améliorer, mais j'espère pouvoir la faire évoluer avec le temps et grâce à vos retours.</p>
+            <p>Alors, je voulais simplement vous dire un immense merci à toutes les personnes qui téléchargent IBASE, qui s'inscrivent, qui me suivent et qui prennent le temps d'utiliser l'application. Votre soutien compte énormément pour moi et me motive à continuer.</p>
+            <p>Merci de faire partie de ce projet. Ce n'est que le début ! ❤️💚🩷</p>
+            <p>— Le créateur d'IBASE</p>
+        </div>
+    </details>
 </section>
 
 <section id="results">
