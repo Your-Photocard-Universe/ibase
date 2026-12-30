@@ -6,3 +6,4 @@ User-agent: OAI-SearchBot
 Allow: /
 
 Sitemap: https://ibaseasianpop.github.io/ibase/sitemap.xml
+Sitemap: https://ibaseasianpop.github.io/ibase/sitemap-pages.xml
