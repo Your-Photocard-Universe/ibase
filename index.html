@@ -1536,6 +1536,9 @@ footer {
 .ibase-comment-form textarea{box-sizing:border-box;width:100%;min-height:94px;resize:vertical;border:1px solid #ead2de;border-radius:14px;padding:13px 15px;font:inherit;font-size:14px;line-height:1.5;background:#fff;color:#302630;outline:none;transition:border-color .2s,box-shadow .2s}
 .ibase-comment-form textarea:focus{border-color:#d879a2;box-shadow:0 0 0 3px rgba(216,121,162,.14)}
 .ibase-comment-form button,.ibase-profile-save{justify-self:start;border:0;border-radius:999px;padding:11px 19px;background:var(--pink);color:#fff;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
+.ibase-comment-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.ibase-comment-actions button{justify-self:auto}
+.ibase-comment-form button[data-share-group]{background:var(--green-dark)}
 .ibase-comment-form button:hover,.ibase-profile-save:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .ibase-community-note{font-size:13px;line-height:1.5;color:#927d89;margin:0}
 .ibase-community-empty{font-size:13px;color:#927d89;padding:14px 2px}
@@ -9865,7 +9868,7 @@ function renderGroupPage(group, groupIndex) {
                 "<h3 class='members-heading'>" + uiText("members") + " (touche une carte pour voir sa fiche)</h3>" +
                 (showBiasVotes ? "<div class='bias-note'>" + uiText("biasHelp") + "</div>" : "") +
                 memberRows +
-                "<section class='ibase-community' data-community-group='" + group.name.replace(/&/g, "&amp;").replace(/'/g, "&#39;") + "'><h3>Discussion · " + group.name + "</h3><p class='ibase-community-note'>Partage ton avis avec les autres fans. Reste respectueux.</p><div class='ibase-community-list' data-comment-list><div class='ibase-community-empty'>Chargement des commentaires…</div></div><div class='ibase-comment-form'><textarea data-comment-input maxlength='1000' placeholder='Écris un commentaire…'></textarea><button type='button' data-comment-submit>Publier le commentaire</button><div class='ibase-community-note' data-comment-status></div></div></section>" +
+                "<section class='ibase-community' data-community-group='" + group.name.replace(/&/g, "&amp;").replace(/'/g, "&#39;") + "'><h3>Discussion · " + group.name + "</h3><p class='ibase-community-note'>Partage ton avis avec les autres fans. Reste respectueux.</p><div class='ibase-community-list' data-comment-list><div class='ibase-community-empty'>Chargement des commentaires…</div></div><div class='ibase-comment-form'><textarea data-comment-input maxlength='1000' placeholder='Écris un commentaire…'></textarea><div class='ibase-comment-actions'><button type='button' data-comment-submit>Publier le commentaire</button><button class='ibase-comment-share' type='button' data-share-group>Partager la fiche</button></div><div class='ibase-community-note' data-comment-status></div></div></section>" +
             "</div>" +
         "</div>";
 }
@@ -12768,9 +12771,34 @@ document.head.appendChild(style);
     if(status)status.textContent=currentUser?"":"Connecte-toi pour publier un commentaire.";
   }
   async function refreshVisibleComments(){document.querySelectorAll("[data-community-group]").forEach(loadGroupComments);}
+  function publicGroupShareUrl(groupName){
+    const slug=String(groupName||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    return "https://ibaseasianpop.github.io/ibase/groupes/fiches/"+slug+".html";
+  }
+  async function copyGroupShareUrl(url,status){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent="Lien de la fiche copié !";}
+      else{window.prompt("Copie le lien de la fiche pour le partager :",url);}
+    }catch(err){window.prompt("Copie le lien de la fiche pour le partager :",url);}
+  }
   document.addEventListener("click",async function(event){
     const submit=event.target.closest("[data-comment-submit]");
     const del=event.target.closest("[data-comment-delete]");
+    const share=event.target.closest("[data-share-group]");
+    if(share){
+      const panel=share.closest("[data-community-group]"),groupName=panel&&panel.getAttribute("data-community-group"),status=panel&&panel.querySelector("[data-comment-status]");
+      if(!groupName)return;
+      const url=publicGroupShareUrl(groupName),shareData={title:groupName+" | IBASE Asian Pop",text:"Découvre la fiche de "+groupName+" sur IBASE Asian Pop",url:url};
+      share.disabled=true;
+      try{
+        if(navigator.share){await navigator.share(shareData);if(status)status.textContent="Le menu de partage est ouvert.";}
+        else{await copyGroupShareUrl(url,status);}
+      }catch(err){
+        if(err&&err.name==="AbortError"){if(status)status.textContent="Partage annulé.";}
+        else{console.warn(err);await copyGroupShareUrl(url,status);}
+      }finally{share.disabled=false;}
+      return;
+    }
     if(submit){
       const panel=submit.closest("[data-community-group]"),input=panel&&panel.querySelector("[data-comment-input]"),status=panel&&panel.querySelector("[data-comment-status]"),content=(input&&input.value||"").trim();
       if(!client||!currentUser){openAuth("Connecte-toi pour commenter les groupes.");return;}
