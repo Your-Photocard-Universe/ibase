@@ -12801,8 +12801,9 @@ document.head.appendChild(style);
   }
   async function refreshVisibleComments(){document.querySelectorAll("[data-community-group]").forEach(loadGroupComments);}
   function publicGroupShareUrl(groupName){
-    const slug=String(groupName||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-    return "https://ibaseasianpop.github.io/ibase/groupes/fiches/"+slug+".html";
+    const url=new URL("https://ibaseasianpop.github.io/ibase/");
+    url.searchParams.set("groupe",String(groupName||""));
+    return url.toString();
   }
   async function copyGroupShareUrl(url,status){
     try{
