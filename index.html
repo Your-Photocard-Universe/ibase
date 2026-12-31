@@ -864,6 +864,8 @@ section {
     object-position: top;
     display: block;
 }
+.member-page-photo.n-moi-member-photo{height:auto;max-height:none;overflow:visible;display:flex;justify-content:center;padding:10px;background:#fff7fb}
+.member-page-photo.n-moi-member-photo img{width:auto;height:auto;max-width:100%;max-height:70vh;object-fit:contain;object-position:center}
 
 .member-page-info {
     padding: 26px;
@@ -1029,6 +1031,7 @@ footer {
 .picker-card{cursor:pointer;text-align:center}
 .picker-thumb{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#eee}
 .picker-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.picker-thumb img.n-moi-photo{object-fit:contain;background:#fff}
 .picker-name{margin-top:6px;font-size:12px;font-weight:800;color:#333}
 
 /* CREATOR */
@@ -9527,6 +9530,43 @@ function normalize(str) {
         .trim();
 }
 
+function compactSearchTerm(value) {
+    return normalize(String(value == null ? "" : value)).replace(/[^a-z0-9]/g, "");
+}
+function isOneEditApart(a, b) {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, differences = 0;
+    while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++differences > 1) return false;
+        if (a.length === b.length) { i++; j++; }
+        else if (a.length > b.length) i++;
+        else j++;
+    }
+    if (i < a.length || j < b.length) differences++;
+    return differences <= 1;
+}
+function matchesSearchText(query, values) {
+    const raw = normalize(String(query == null ? "" : query)).trim();
+    const q = compactSearchTerm(raw);
+    if (!q) return false;
+    const candidates = (values || []).filter(function(value) { return value != null; }).map(String);
+    if (candidates.some(function(value) { return normalize(value).includes(raw) || compactSearchTerm(value).includes(q); })) return true;
+    if (q.length < 3) return false;
+    const terms = [];
+    candidates.forEach(function(value) {
+        const normalized = normalize(value);
+        const whole = compactSearchTerm(normalized);
+        if (whole) terms.push(whole);
+        normalized.split(/[^a-z0-9]+/).forEach(function(part) {
+            const term = compactSearchTerm(part);
+            if (term) terms.push(term);
+        });
+    });
+    return terms.some(function(term) { return term.length >= 3 && isOneEditApart(q, term); });
+}
+
 /* ---- Favoris du créateur, badges, état de navigation ---- */
 const FAV_GROUPS = ["XLOV", "BLACKPINK", "Jisoo", "Lisa", "THX", "PIPPP"];
 const FAV_MEMBERS = { "XLOV": ["Rui"], "BLACKPINK": ["Jisoo", "Lisa"], "Jisoo": ["Jisoo"], "Lisa": ["Lisa"], "THX": ["Cindy"], "PIPPP": ["Yeona"] };
@@ -9565,14 +9605,10 @@ function backBar() {
 }
 
 function findMatches(query) {
-    const q = normalize(query);
-
     return groupsData.filter(function(group) {
         const memberNames = group.members.map(function(m) { return m.name; });
-        const haystack = normalize(
-            [group.name, group.category, group.agency, group.fandomName, ...(group.aliases || []), ...group.subcategories, ...memberNames].join(" ")
-        );
-        return haystack.includes(q);
+        return matchesSearchText(query,
+            [group.name, group.category, group.agency, group.fandomName, ...(group.aliases || []), ...group.subcategories, ...memberNames]);
     });
 }
 
@@ -9877,15 +9913,10 @@ function renderGroupPage(group, groupIndex) {
 
 function renderGroupGrid() {
     const grid = document.getElementById("groupGrid");
-    const artmsIndex = groupsData.findIndex(function(group) {
-        return normalize(group.name) === "class:y";
-    });
-    const babyMintIndex = groupsData.findIndex(function(group) {
-        return normalize(group.name) === "epex";
-    });
-    const recentIndices = [];
-    if (artmsIndex >= 0) recentIndices.push(artmsIndex);
-    if (babyMintIndex >= 0) recentIndices.push(babyMintIndex);
+    const recentNames = ["n Moi", "PIPPP", "CLASS:y"];
+    const recentIndices = recentNames.map(function(name) {
+        return groupsData.findIndex(function(group) { return normalize(group.name) === normalize(name); });
+    }).filter(function(index) { return index >= 0; });
     grid.innerHTML = recentIndices.map(function(index) {
         const group = groupsData[index];
         return "" +
@@ -10012,20 +10043,17 @@ function storyBlock(m, g) {
     return "<div class='story-block'><h3>Son histoire</h3>" + txt + "</div>";
 }
 function findMemberMatches(query) {
-    const q = normalize(query);
     const out = [];
     groupsData.forEach(function(g, gi) {
         g.members.forEach(function(m, mi) {
-            const hay = normalize([m.name, m.stageName || "", m.birthName || ""].join(" "));
-            if (hay.indexOf(q) !== -1) out.push({ g: g, gi: gi, m: m, mi: mi });
+            if (matchesSearchText(query, [m.name, m.stageName || "", m.birthName || ""])) out.push({ g: g, gi: gi, m: m, mi: mi });
         });
     });
     return out;
 }
 function findGroupOnlyMatches(query) {
-    const q = normalize(query);
     return groupsData.filter(function(g) {
-        return normalize([g.name, g.category, g.agency, g.fandomName].concat(g.aliases || []).concat(g.subcategories).join(" ")).indexOf(q) !== -1;
+        return matchesSearchText(query, [g.name, g.category, g.agency, g.fandomName].concat(g.aliases || []).concat(g.subcategories));
     });
 }
 let lastQuery = null;
@@ -10051,7 +10079,7 @@ function renderSearchResults(query) {
     lastMatches = members;
     let html = "<div class='search-section-title'>Membres (" + members.length + ")</div><div class='picker-grid'>" +
         members.map(function(x) {
-            const thumb = x.m.photo ? "<img src='" + x.m.photo + "' alt='" + x.m.name + "'>" : "<div class='mini-initial'>" + x.m.name.charAt(0) + "</div>";
+            const thumb = x.m.photo ? "<img" + (x.g.name === "n Moi" ? " class='n-moi-photo'" : "") + " src='" + x.m.photo + "' alt='" + x.m.name + "'>" : "<div class='mini-initial'>" + x.m.name.charAt(0) + "</div>";
             return "<div class='picker-card' data-pick-member='" + x.gi + "," + x.mi + "'>" + (isFavMember(x.g, x.m) ? miniStar() : "") +
                 "<div class='picker-thumb'>" + thumb + "</div>" +
                 "<div class='picker-name'>" + x.m.name + "</div>" +
@@ -10089,8 +10117,9 @@ function renderMemberPage(member, group) {
     }
     const tributeCfg = tributeFor(group, member);
     if (tributeCfg) setTimeout(function() { playMoonbinTribute(tributeCfg); }, 150);
+    const photoClass = group && group.name === "n Moi" ? " n-moi-member-photo" : "";
     const photoBlock = member.photo
-        ? "<div class='member-page-photo'><img src='" + member.photo + "' alt='" + member.name + "'></div>"
+        ? "<div class='member-page-photo" + photoClass + "'><img src='" + member.photo + "' alt='" + member.name + "'></div>"
         : "<div class='member-page-photo member-page-photo-placeholder'><div class='initial-avatar-big'>" + member.name.charAt(0) + "</div></div>";
     return "" +
         "<div class='member-page" + (group && group.name === "BTS" ? " bts-theme" : "") + "'" + (ucColor ? " data-uc-color='" + ucColor + "'" : "") + ">" +
@@ -10122,7 +10151,7 @@ function socialLine(label, value) {
 }
 
 /* Pages dédiées (SEO) : une URL statique par groupe. Ajouter ici chaque nouvelle page. */
-const STATIC_GROUP_PAGES = {};
+const STATIC_GROUP_PAGES = { "n Moi": "https://ibaseasianpop.github.io/ibase/groupes/fiches/n-moi.html" };
 function openGroupPage(gi) {
     currentGroupIdx = -1;
     const group = groupsData[gi];
@@ -10143,8 +10172,15 @@ function renderMatches(matches, emptyMessage) {
     }
 
     if (matches.length === 1) {
-        const onlyIndex = groupsData.indexOf(matches[0]);
-        resultText.innerHTML = renderGroupPage(matches[0], onlyIndex);
+        const onlyGroup = matches[0];
+        const staticUrl = STATIC_GROUP_PAGES[onlyGroup.name];
+        if (staticUrl) {
+            const img = onlyGroup.logoImg || onlyGroup.bannerImg;
+            resultText.innerHTML = "<div class='picker-grid'><a class='picker-card' href='" + staticUrl + "' aria-label='Ouvrir la fiche " + onlyGroup.name + " sur IBASE' style='display:block;text-decoration:none;color:inherit'><div class='picker-thumb'><img src='" + img + "' alt='" + onlyGroup.name + "'></div><div class='picker-name'>" + onlyGroup.name + "</div><div class='picker-sub'>Ouvrir la fiche IBASE</div></a></div>";
+            return;
+        }
+        const onlyIndex = groupsData.indexOf(onlyGroup);
+        resultText.innerHTML = renderGroupPage(onlyGroup, onlyIndex);
         return;
     }
 
@@ -12823,7 +12859,7 @@ document.head.appendChild(style);
   window.renderGroupGrid = function(){
     const grid=document.getElementById("groupGrid");
     if(!grid)return;
-    const wanted=["CLASS:y","EPEX"];
+    const wanted=["n Moi","PIPPP","CLASS:y"];
     const selected=wanted.map(function(name){return groupsData.find(function(g){return g.name===name;});}).filter(Boolean);
     grid.innerHTML=selected.map(function(group){
       const index=groupsData.indexOf(group);
@@ -12927,7 +12963,7 @@ document.head.appendChild(style);
   function pick(names){return names.map(function(n){return window.groupsData.find(function(g){return String(g.name).toUpperCase()===n;});}).filter(Boolean);}
   var grid=document.getElementById('groupGrid');
   if(grid){
-    var list=pick(['CLASS:Y','PIPPP']);
+    var list=pick(['N MOI','PIPPP','CLASS:Y']).filter(function(g){return String(g.name).toUpperCase()!=='EVERGLOW';});
     grid.innerHTML=list.map(card).join('');
   }
   var sg=document.getElementById('soloGrid');
