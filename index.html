@@ -10151,7 +10151,7 @@ function socialLine(label, value) {
 }
 
 /* Pages dédiées (SEO) : une URL statique par groupe. Ajouter ici chaque nouvelle page. */
-const STATIC_GROUP_PAGES = { "n Moi": "https://ibaseasianpop.github.io/ibase/groupes/fiches/n-moi.html" };
+const STATIC_GROUP_PAGES = {};
 function openGroupPage(gi) {
     currentGroupIdx = -1;
     const group = groupsData[gi];
@@ -10172,15 +10172,8 @@ function renderMatches(matches, emptyMessage) {
     }
 
     if (matches.length === 1) {
-        const onlyGroup = matches[0];
-        const staticUrl = STATIC_GROUP_PAGES[onlyGroup.name];
-        if (staticUrl) {
-            const img = onlyGroup.logoImg || onlyGroup.bannerImg;
-            resultText.innerHTML = "<div class='picker-grid'><a class='picker-card' href='" + staticUrl + "' aria-label='Ouvrir la fiche " + onlyGroup.name + " sur IBASE' style='display:block;text-decoration:none;color:inherit'><div class='picker-thumb'><img src='" + img + "' alt='" + onlyGroup.name + "'></div><div class='picker-name'>" + onlyGroup.name + "</div><div class='picker-sub'>Ouvrir la fiche IBASE</div></a></div>";
-            return;
-        }
-        const onlyIndex = groupsData.indexOf(onlyGroup);
-        resultText.innerHTML = renderGroupPage(onlyGroup, onlyIndex);
+        const onlyIndex = groupsData.indexOf(matches[0]);
+        resultText.innerHTML = renderGroupPage(matches[0], onlyIndex);
         return;
     }
 
